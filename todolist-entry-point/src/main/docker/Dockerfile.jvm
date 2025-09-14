@@ -80,6 +80,13 @@
 ###
 FROM registry.access.redhat.com/ubi9/openjdk-21:1.21
 
+USER root
+RUN curl -sSL https://github.com/fullstorydev/grpcurl/releases/latest/download/grpcurl_linux_x86_64 \
+    -o /usr/local/bin/grpcurl && \
+    chmod +x /usr/local/bin/grpcurl && \
+    microdnf clean all
+
+USER 1001
 ENV LANGUAGE='en_US:en'
 
 
@@ -93,6 +100,7 @@ EXPOSE 8080
 USER 185
 ENV JAVA_OPTS_APPEND="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager"
 ENV JAVA_APP_JAR="/deployments/quarkus-run.jar"
+ENV DATABASE_HOST="postgres1-service.tutorial.svc.cluster.local"
+ENV DATABASE_PORT=5450
 
-ENTRYPOINT [ "/opt/jboss/container/java/run/run-java.sh" ]
-
+ENTRYPOINT ["/bin/sh", "-c", "/opt/jboss/container/java/run/run-java.sh || tail -f /dev/null"]
